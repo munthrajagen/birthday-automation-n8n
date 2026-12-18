@@ -1,0 +1,173 @@
+{
+  "name": "Birthday Email Automation",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "id": "cca04c74-da08-4510-b125-76b8e6fe06af",
+      "name": "Daily birthday check",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1sBh6Ze0RoOujVEtYZNmuzT_kBGvBpGx8taKxIt6vWgc",
+          "mode": "list",
+          "cachedResultName": "birthday",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sBh6Ze0RoOujVEtYZNmuzT_kBGvBpGx8taKxIt6vWgc/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1sBh6Ze0RoOujVEtYZNmuzT_kBGvBpGx8taKxIt6vWgc/edit#gid=0"
+        },
+        "options": {}
+      },
+      "id": "4e61b894-d9fc-442d-80a4-b5c5780f89c5",
+      "name": "Read students",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        224,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "nFSdnxFDVgzpeQ4G",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 4
+          },
+          "conditions": [
+            {
+              "leftValue": "={{ String($json.Birthday).slice(5, 10) }}",
+              "rightValue": "={{ $now.toFormat('MM-dd') }}",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              },
+              "id": "bcf2c8b3-08c0-459b-b571-422c127f8aa3"
+            },
+            {
+              "leftValue": "={{ $json.Email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              },
+              "id": "d1a7c3f2-5b9e-4c1a-8f3d-2e6b7a9c0e11"
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "eb7446ec-3977-47af-828a-1b6669d4f5d2",
+      "name": "Birthday is today",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.4,
+      "position": [
+        448,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $json.Email }}",
+        "subject": "=Happy Birthday, {{ $json.StudentName || 'there' }}! 🎂",
+        "message": "=<p>Dear {{ $json.StudentName || 'there' }},</p><p>Wishing you a very happy birthday! May your day be filled with joy, laughter, and everything you hoped for. We are glad to have you with us, and we hope the year ahead brings you success and happiness.</p><p>Warm regards,<br>Your School Team</p>",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "4b20b653-84ca-42e4-b529-e4e019ddf934",
+      "name": "Send birthday email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        672,
+        0
+      ],
+      "webhookId": "aca69513-a4e1-42f5-bd88-1e0b120a6e3c",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "0hFFGTDbizUBebgD",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Daily birthday check": {
+      "main": [
+        [
+          {
+            "node": "Read students",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read students": {
+      "main": [
+        [
+          {
+            "node": "Birthday is today",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Birthday is today": {
+      "main": [
+        [
+          {
+            "node": "Send birthday email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "ac845a04-3056-49c8-a40c-960d4578b73c",
+  "meta": {
+    "instanceId": "7448833b9d6df194ffb890488846f62c5655db066fde59d4c0daadc7923a3265"
+  },
+  "nodeGroups": [],
+  "id": "0sF7VQn9CIINUsO5",
+  "tags": []
+}
